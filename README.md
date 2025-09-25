@@ -69,7 +69,10 @@ insert into employees (emp_no,birth_date,first_name,last_name,gender,hire_date) 
    ```bash
    mvn spring-boot:run
    ```
-
+## Add the below configuration while running the application
+click on modify options and select VM arguments and add the below configuration 
+--add-opens=java.base/java.nio=ALL-UNNAMED
+![img.png](img.png)
 ## API Endpoint
 
 - `GET /api/employees/transfer?id={employeeId}`: Fetches employee data by ID and copies it to the employee_temp table
