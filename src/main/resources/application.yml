@@ -4,8 +4,8 @@ server:
 # Snowflake Configuration
 snowflake:
   url: https://luuzsrl-xq88200.snowflakecomputing.com
-  user: Likitha2419
-  password: Kodavapk241990
+  user:
+  password:
   warehouse: COMPUTE_WH
   database: EMPLOYEES
   schema: PUBLIC

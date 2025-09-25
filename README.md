@@ -26,21 +26,36 @@ This is a Spring Boot WebFlux application that demonstrates integration with Sno
 Make sure you have the following tables in your Snowflake database:
 
 ```sql
-CREATE TABLE IF NOT EXISTS employee (
-    id INTEGER,
-    name STRING,
-    email STRING,
-    department STRING,
-    salary FLOAT
+create database EMPLOYEES;
+use database EMPLOYEES;
+select current_schema(); --PUBLIC
+
+drop table if exists employees;
+CREATE TABLE employees (
+    emp_no      INT             NOT NULL,
+    birth_date  DATE            NOT NULL,
+    first_name  VARCHAR(14)     NOT NULL,
+    last_name   VARCHAR(16)     NOT NULL,
+    gender      VARCHAR(10)     NOT NULL,    
+    hire_date   DATE            NOT NULL,
+    PRIMARY KEY (emp_no)
+);
+drop table if exists employees_temp;
+CREATE TABLE employees_temp (
+    emp_no      INT             ,
+    birth_date  DATE            ,
+    first_name  VARCHAR(14)     ,
+    last_name   VARCHAR(16)    ,
+    gender      VARCHAR(10)     ,    
+    hire_date   DATE            
+   
 );
 
-CREATE TABLE IF NOT EXISTS employee_temp (
-    id INTEGER,
-    name STRING,
-    email STRING,
-    department STRING,
-    salary FLOAT
-);
+select * from EMPLOYEES.PUBLIC.employees;
+select * from EMPLOYEES.PUBLIC.employees_temp;
+
+insert into employees (emp_no,birth_date,first_name,last_name,gender,hire_date) values (110022,'07/14/1985','Manzoor','Ali','M','02/01/2017');
+insert into employees (emp_no,birth_date,first_name,last_name,gender,hire_date) values (10001,'06/19/1990','Eva','Wadson','F','08/01/2019');    
 ```
 
 ## Running the Application
