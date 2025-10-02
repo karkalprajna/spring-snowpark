@@ -1,18 +1,19 @@
 package com.example.snowpark.service;
 
 import com.example.snowpark.model.Employee;
+import com.example.snowpark.udf.SampleUDF;
 import com.snowflake.snowpark_java.DataFrame;
 import com.snowflake.snowpark_java.Row;
 import com.snowflake.snowpark_java.SaveMode;
 import com.snowflake.snowpark_java.Session;
+import com.snowflake.snowpark_java.types.DataTypes;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
 import java.util.Arrays;
 import java.util.List;
 
-import static com.snowflake.snowpark_java.Functions.col;
-import static com.snowflake.snowpark_java.Functions.lit;
+import static com.snowflake.snowpark_java.Functions.*;
 
 @Service
 public class EmployeeService {
@@ -30,9 +31,18 @@ public class EmployeeService {
                     .filter(col("emp_no").equal_to(lit(employeeId)))
                     .select(col("emp_no"),col("birth_date"),col("first_name"),col("last_name"),col("gender"),col("hire_date"));
 
-            employeeDf.write().mode(SaveMode.Append).saveAsTable("employees_temp");
+            // Register the UDF
+            snowflakeSession.udf().registerTemporary(
+                "sample_udf",
+                new SampleUDF(),
+                DataTypes.StringType
+            );
 
-            Row[] collectRow = employeeDf.collect();
+            // Add a new column with UDF result and write to the table
+            DataFrame resultDf = employeeDf.withColumn("udf_output", callUDF("sample_udf"));
+            resultDf.write().mode(SaveMode.Append).saveAsTable("employees_temp");
+
+            Row[] collectRow = resultDf.collect();
             List<Employee> employeeList = Arrays.stream(collectRow).map(row -> Employee.builder()
                     .empNo(row.getInt(0))
                     .birthDate(row.getDate(1))
