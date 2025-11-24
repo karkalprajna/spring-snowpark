@@ -1,7 +1,10 @@
 package com.example.snowpark.controller;
 
 import com.example.snowpark.model.Employee;
+import com.example.snowpark.model.FhirBundle;
+import com.example.snowpark.model.TraceRequest;
 import com.example.snowpark.service.EmployeeService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
@@ -26,6 +29,20 @@ public class EmployeeController {
                         return ResponseEntity.notFound().build();
                     }
                     return ResponseEntity.ok(employees);
+                });
+    }
+
+    @PostMapping("/generate-fhir-bundle")
+    public Mono<ResponseEntity<FhirBundle>> generateFhirBundle(@Valid @RequestBody TraceRequest request) {
+        if (request.getTraceIds() == null || request.getTraceIds().isEmpty()) {
+            return Mono.just(ResponseEntity.badRequest().build());
+        }
+        
+        return employeeService.generateFhirBundle(request.getTraceIds())
+                .map(ResponseEntity::ok)
+                .onErrorResume(e -> {
+                    e.printStackTrace();
+                    return Mono.just(ResponseEntity.internalServerError().build());
                 });
     }
 }
