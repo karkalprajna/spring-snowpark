@@ -6,7 +6,12 @@ import com.example.snowpark.model.TraceRequest;
 import com.example.snowpark.service.EmployeeService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.core.io.buffer.DataBuffer;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -32,17 +37,24 @@ public class EmployeeController {
                 });
     }
 
-    @PostMapping("/generate-fhir-bundle")
-    public Mono<ResponseEntity<FhirBundle>> generateFhirBundle(@Valid @RequestBody TraceRequest request) {
+    @PostMapping(value = "/generate-fhir-bundle", produces = MediaType.APPLICATION_NDJSON_VALUE)
+    public Mono<Void> streamFhirBundle(@Valid @RequestBody TraceRequest request, ServerHttpResponse response) {
         if (request.getTraceIds() == null || request.getTraceIds().isEmpty()) {
-            return Mono.just(ResponseEntity.badRequest().build());
+            response.setStatusCode(org.springframework.http.HttpStatus.BAD_REQUEST);
+            return Mono.empty();
         }
+
+        // Set content type to application/json for proper FHIR bundle response
+        response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
         
-        return employeeService.generateFhirBundle(request.getTraceIds())
-                .map(ResponseEntity::ok)
-                .onErrorResume(e -> {
-                    e.printStackTrace();
-                    return Mono.just(ResponseEntity.internalServerError().build());
-                });
+        // Stream the FHIR bundle
+        return response.writeWith(employeeService.streamFhirBundle(request.getTraceIds()));
+    }
+    
+    @Deprecated
+    @PostMapping("/generate-fhir-bundle/deprecated")
+    public Mono<ResponseEntity<FhirBundle>> generateFhirBundle(@Valid @RequestBody TraceRequest request) {
+        return Mono.just(ResponseEntity.status(410) // 410 Gone
+            .body(null));
     }
 }
